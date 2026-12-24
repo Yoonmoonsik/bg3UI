@@ -21,7 +21,7 @@
                     <attribute id="Author" type="LSString" value="Yoonmoonsik"/>
                     <attribute id="CharacterCreationLevelName" type="FixedString" value=""/>
                     <attribute id="Description" type="LSString" value="Built for 21:9 ultrawide; on 16:9 the whole hotbar scales down to fit. Wider hotbar with all 12 Custom slots visible, bigger Party Panel, spell slots and combat resources on portraits, and a Do Not React hotkey. Keyboard and mouse only."/>
-                    <attribute id="FileSize" type="uint64" value="0"/>
+                    <attribute id="FileSize" type="uint64" value="660544"/>
                     <attribute id="Folder" type="LSString" value="WhiskeyUI_28a5d33e-9375-a260-8ff0-a3258d6e5120"/>
                     <attribute id="LobbyLevelName" type="FixedString" value=""/>
                     <attribute id="MD5" type="LSString" value="11311a953298f582b792e3043f6050ef"/>
@@ -32,7 +32,7 @@
                     <attribute id="PublishHandle" type="uint64" value="6502902"/>
                     <attribute id="StartupLevelName" type="FixedString" value=""/>
                     <attribute id="UUID" type="FixedString" value="28a5d33e-9375-a260-8ff0-a3258d6e5120"/>
-                    <attribute id="Version64" type="int64" value="36028797018963970"/>
+                    <attribute id="Version64" type="int64" value="36028797018963971"/>
                     <children>
                         <node id="PublishVersion">
                             <attribute id="Version64" type="int64" value="144255927718626661"/>
