@@ -18,9 +18,9 @@
                     </children>
                 </node>
                 <node id="ModuleInfo">
-                    <attribute id="Author" type="LSString" value=""/>
+                    <attribute id="Author" type="LSString" value="Yoonmoonsik"/>
                     <attribute id="CharacterCreationLevelName" type="FixedString" value=""/>
-                    <attribute id="Description" type="LSString" value="Built for 21:9 ultrawide. Widens the hotbar to 80% of the screen with all 12 Custom slots visible, expands the Party Panel, shows spell slots and combat resources on portraits, and adds a Do Not React hotkey. Keyboard &amp;amp; mouse only."/>
+                    <attribute id="Description" type="LSString" value="Built for 21:9 ultrawide; on 16:9 the whole hotbar scales down to fit. Wider hotbar with all 12 Custom slots visible, bigger Party Panel, spell slots and combat resources on portraits, and a Do Not React hotkey. Keyboard and mouse only."/>
                     <attribute id="FileSize" type="uint64" value="0"/>
                     <attribute id="Folder" type="LSString" value="WhiskeyUI_28a5d33e-9375-a260-8ff0-a3258d6e5120"/>
                     <attribute id="LobbyLevelName" type="FixedString" value=""/>

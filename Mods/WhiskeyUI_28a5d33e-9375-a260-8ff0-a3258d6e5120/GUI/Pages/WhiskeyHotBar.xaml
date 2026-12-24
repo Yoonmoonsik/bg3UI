@@ -1095,6 +1095,8 @@
                 <BitmapImage x:Key="ExitFTBIconHighlight" UriSource="pack://application:,,,/GustavNoesisGUI;component/Assets/Shared/ico_exit_h.png" />
             </ControlTemplate.Resources>
 
+            <!-- WhiskeyUI: shrinks the whole hotbar only when it is wider than the screen (16:9); 21:9 stays at 100% -->
+            <Viewbox x:Name="HotbarFit" Stretch="Uniform" StretchDirection="DownOnly" VerticalAlignment="Bottom" HorizontalAlignment="Center">
             <Grid x:Name="HotbarRoot" Opacity="1" VerticalAlignment="Bottom" HorizontalAlignment="Center" ls:TooltipExtender.Owner="{Binding CurrentPlayer.SelectedCharacter}"
                   Visibility="{Binding CurrentPlayer.SelectedCharacter, Converter={StaticResource NullToCollapsedConverter}}">
 
@@ -4015,7 +4017,18 @@
                         <!-- WhiskeyHotbar: camp supplies / inspiration / party gold from the Party Panel header (HeaderInspirationPointsGold, Library/DataTemplates.xaml),
                              anchored at the right edge of RightPart so it sits to the right of the rest button (verified in-game 2026-11-04) -->
                         <Canvas HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="0" Height="0">
-                            <Control x:Name="WhiskeyPartyResources" Canvas.Left="12" Canvas.Bottom="100" Template="{StaticResource HeaderInspirationPointsGold}" DataContext="{Binding CurrentPlayer}"/>
+                            <Control x:Name="WhiskeyPartyResources" Canvas.Left="12" Canvas.Bottom="100" Template="{StaticResource HeaderInspirationPointsGold}" DataContext="{Binding CurrentPlayer}">
+                                <!-- WhiskeyUI: hidden on 16:9 (layout width 3840) so the hotbar shrinks as little as possible -->
+                                <Control.Style>
+                                    <Style TargetType="Control">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ls:UIWidget}}, Converter={StaticResource LessThanConverter}, ConverterParameter=4500}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Control.Style>
+                            </Control>
                         </Canvas>
 
                         <ls:LSButton x:Name="BackToPlayableCombatantButton" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="98,-140,0,0" Template="{StaticResource FloatingFrameButton}"
@@ -4742,6 +4755,7 @@
                     </b:EventTrigger>
                 </b:Interaction.Triggers>
             </Grid>
+            </Viewbox>
 
             <ControlTemplate.Triggers>
 
