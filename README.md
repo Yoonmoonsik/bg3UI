@@ -29,6 +29,8 @@ Whiskey UI widens both, and adds spell slots and action resources to the charact
 - **Do Not React shortcut.** Press your Short Rest key to choose Do Not React. The button shows which key it is.
 
 ## Compatibility
+- **Works on 16:9 too.** The mod is built for 21:9. On 16:9, the whole hotbar scales down to fit the screen,
+  and the party resources next to the rest button are hidden to keep it as large as possible.
 - Keyboard & mouse mode only. Controller mode uses the vanilla UI.
 - Replaces the vanilla hotbar, character portraits, Party Panel and reaction popup by overriding the `PlayerHUD`, `PartyPanel` and `ReactionsPopup` UI states.
   Other mods that also override them will conflict; whichever mod loads last wins.
