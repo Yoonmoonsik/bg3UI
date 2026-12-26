@@ -20,6 +20,9 @@
                 <!-- WhiskeyHotbar: 16 -> 32 (+16 columns) -->
                 <System:Int16 x:Key="MaxDeckColumns">32</System:Int16>
                 <System:Double x:Key="HotbarSlotSize">88</System:Double>
+                <System:Double x:Key="WhiskeyResetCommonWidth">792</System:Double>
+                <System:Double x:Key="WhiskeyResetClassWidth">440</System:Double>
+                <System:Double x:Key="WhiskeyResetItemsWidth">176</System:Double>
                 <System:Double x:Key="HotbarSlotIconSize">88</System:Double>
                 <System:Double x:Key="HotbarSlotSpacing">0</System:Double>
                 <System:Double x:Key="HotbarAttackSlotSize">80</System:Double>
@@ -1593,6 +1596,14 @@
                                            ColumnWidth="{StaticResource HotbarSlotSize}"
                                            StopDragAnimationDuration="{StaticResource StopDragDuration}" ResizeFullDuration="{StaticResource DeckResizeDuration}"
                                            FullyResizedItem="{Binding CurrentShownDeck}" Opacity="1" VirtualizingPanel.VirtualizationMode="Recycling">
+                                            <!-- WhiskeyUI: total saved width of Common, Class and Item (KeyboardHotBars 0-2), used below to detect widths that do not fit -->
+                                            <ls:AttachedProperties.Number>
+                                                <MultiBinding Converter="{StaticResource AddMultipleConverter}">
+                                                    <Binding Path="CurrentPlayer.SelectedCharacter.PlayerCharacterProperties.KeyboardHotBars[0].SavedCellColumns" Converter="{StaticResource MultiplierConverter}" ConverterParameter="88"/>
+                                                    <Binding Path="CurrentPlayer.SelectedCharacter.PlayerCharacterProperties.KeyboardHotBars[1].SavedCellColumns" Converter="{StaticResource MultiplierConverter}" ConverterParameter="88"/>
+                                                    <Binding Path="CurrentPlayer.SelectedCharacter.PlayerCharacterProperties.KeyboardHotBars[2].SavedCellColumns" Converter="{StaticResource MultiplierConverter}" ConverterParameter="88"/>
+                                                </MultiBinding>
+                                            </ls:AttachedProperties.Number>
                                             <ls:Concertina.Resources>
                                                 <ControlTemplate x:Key="ItemsControlDeckTemplate" TargetType="ListBox">
                                                     <Border VerticalAlignment="Bottom" x:Name="BorderC">
@@ -1760,10 +1771,50 @@
                                                             </MultiDataTrigger.Conditions>
                                                             <Setter Property="Visibility" Value="Collapsed"/>
                                                         </MultiDataTrigger>
-                                                        <!-- WhiskeyHotbar: Passives section defaults to 3 columns (3 * HotbarSlotSize 88); still resizable, resets to 3 on reload (verified in-game 2026-11-03) -->
+                                                        <!-- WhiskeyUI: Passives takes the columns left by Common, Class and Item, so a dragged Items border is remembered on both sides.
+                                                             A fixed 3 columns here made the total grow after each reload and pushed Custom off the deck -->
                                                         <DataTrigger Binding="{Binding HotBarType}" Value="PassivesHotBar">
-                                                            <Setter Property="SavedWidth" Value="264"/>
+                                                            <Setter Property="SavedWidth">
+                                                                <Setter.Value>
+                                                                    <MultiBinding Converter="{StaticResource AddMultipleConverter}">
+                                                                        <Binding Source="1672"/>
+                                                                        <Binding Path="DataContext.CurrentPlayer.SelectedCharacter.PlayerCharacterProperties.KeyboardHotBars[0].SavedCellColumns" RelativeSource="{RelativeSource AncestorType={x:Type ls:UIWidget}}" Converter="{StaticResource MultiplierConverter}" ConverterParameter="-88"/>
+                                                                        <Binding Path="DataContext.CurrentPlayer.SelectedCharacter.PlayerCharacterProperties.KeyboardHotBars[1].SavedCellColumns" RelativeSource="{RelativeSource AncestorType={x:Type ls:UIWidget}}" Converter="{StaticResource MultiplierConverter}" ConverterParameter="-88"/>
+                                                                        <Binding Path="DataContext.CurrentPlayer.SelectedCharacter.PlayerCharacterProperties.KeyboardHotBars[2].SavedCellColumns" RelativeSource="{RelativeSource AncestorType={x:Type ls:UIWidget}}" Converter="{StaticResource MultiplierConverter}" ConverterParameter="-88"/>
+                                                                    </MultiBinding>
+                                                                </Setter.Value>
+                                                            </Setter>
                                                         </DataTrigger>
+                                                        <!-- WhiskeyUI: dragging can never save more than 19 columns for Common + Class + Item (31 - 12 Custom). 20 or more means the widths grew
+                                                             in an older version and would push Custom off the deck, so 9 / 5 / 2 / 3 is used instead. At exactly 19, Passives keeps the 0 columns the player chose -->
+                                                        <MultiDataTrigger>
+                                                            <MultiDataTrigger.Conditions>
+                                                                <Condition Binding="{Binding HotBarType}" Value="CommonHotBar"/>
+                                                                <Condition Binding="{Binding (ls:AttachedProperties.Number), RelativeSource={RelativeSource AncestorType={x:Type ls:Concertina}}, Converter={StaticResource LessThanConverter}, ConverterParameter=1700}" Value="False"/>
+                                                            </MultiDataTrigger.Conditions>
+                                                            <Setter Property="SavedWidth" Value="792"/>
+                                                        </MultiDataTrigger>
+                                                        <MultiDataTrigger>
+                                                            <MultiDataTrigger.Conditions>
+                                                                <Condition Binding="{Binding HotBarType}" Value="ClassHotBar"/>
+                                                                <Condition Binding="{Binding (ls:AttachedProperties.Number), RelativeSource={RelativeSource AncestorType={x:Type ls:Concertina}}, Converter={StaticResource LessThanConverter}, ConverterParameter=1700}" Value="False"/>
+                                                            </MultiDataTrigger.Conditions>
+                                                            <Setter Property="SavedWidth" Value="440"/>
+                                                        </MultiDataTrigger>
+                                                        <MultiDataTrigger>
+                                                            <MultiDataTrigger.Conditions>
+                                                                <Condition Binding="{Binding HotBarType}" Value="ItemHotBar"/>
+                                                                <Condition Binding="{Binding (ls:AttachedProperties.Number), RelativeSource={RelativeSource AncestorType={x:Type ls:Concertina}}, Converter={StaticResource LessThanConverter}, ConverterParameter=1700}" Value="False"/>
+                                                            </MultiDataTrigger.Conditions>
+                                                            <Setter Property="SavedWidth" Value="176"/>
+                                                        </MultiDataTrigger>
+                                                        <MultiDataTrigger>
+                                                            <MultiDataTrigger.Conditions>
+                                                                <Condition Binding="{Binding HotBarType}" Value="PassivesHotBar"/>
+                                                                <Condition Binding="{Binding (ls:AttachedProperties.Number), RelativeSource={RelativeSource AncestorType={x:Type ls:Concertina}}, Converter={StaticResource LessThanConverter}, ConverterParameter=1700}" Value="False"/>
+                                                            </MultiDataTrigger.Conditions>
+                                                            <Setter Property="SavedWidth" Value="264"/>
+                                                        </MultiDataTrigger>
                                                         <!-- WhiskeyHotbar TEST: hide the FixedSideBar section in the deck; vanilla also shows FixedSideBar as its own panel right of the deck -->
                                                         <DataTrigger Binding="{Binding HotBarType}" Value="FixedSideBar">
                                                             <Setter Property="AllowDrop" Value="False"/>
@@ -4396,6 +4447,102 @@
 
                         <!-- ==== OPTIONS STACK ===== -->
                         <Grid Name="hotbarOptions"  Margin="-48,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Bottom">
+
+                            <!-- WhiskeyUI: resets the section widths of the selected character to Common 9, Class 5, Items 2 columns. With Passives 3 and Custom 12
+                                 that is 31, what the deck holds. KeyboardHotBars order: Common, Class, Item, ... Slotted icons are not touched -->
+                            <ls:LSButton x:Name="WhiskeyResetWidthsButton" Template="{StaticResource IconButtonTemplate}" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,268">
+                                <ls:LSButton.Resources>
+                                    <BitmapImage x:Key="ButtonNormal" UriSource="{Binding UriSource, Source={StaticResource BtnSmallRound}}"/>
+                                    <ImageSource x:Key="ButtonHighlight">pack://application:,,,/GustavNoesisGUI;component/Assets/Buttons/btn_small_round_h.png</ImageSource>
+                                    <ImageSource x:Key="ButtonPressed">pack://application:,,,/GustavNoesisGUI;component/Assets/Buttons/btn_small_round_p.png</ImageSource>
+                                    <ImageSource x:Key="ButtonDisabled">pack://application:,,,/GustavNoesisGUI;component/Assets/Buttons/btn_small_round_disabled.png</ImageSource>
+                                    <ImageSource x:Key="IconNormal">pack://application:,,,/GustavNoesisGUI;component/Assets/Shared/ico_reset_d.png</ImageSource>
+                                    <ImageSource x:Key="IconHighlight">pack://application:,,,/GustavNoesisGUI;component/Assets/Shared/ico_reset_h.png</ImageSource>
+                                    <ImageSource x:Key="IconPressed">pack://application:,,,/GustavNoesisGUI;component/Assets/Shared/ico_reset_h.png</ImageSource>
+                                    <ImageSource x:Key="IconDisabled">pack://application:,,,/GustavNoesisGUI;component/Assets/Shared/ico_reset_d.png</ImageSource>
+                                    <System:Double x:Key="IconWidth">32</System:Double>
+                                    <System:Double x:Key="IconHeight">32</System:Double>
+                                </ls:LSButton.Resources>
+                                <ls:LSButton.ToolTip>
+                                    <ls:LSTooltip IsHitTestVisible="False">
+                                        <!-- Vanilla strings "Hotbar Options" and "Reset", so the text follows the game language -->
+                                        <TextBlock Style="{StaticResource TooltipBaseTextStyle}">
+                                            <Run Text="{Binding Source='h394745d2g06d5g4967g950egc88f2ae4dbdd', Converter={StaticResource TranslatedStringConverter}, Mode=OneWay}"/><Run Text=": "/><Run Text="{Binding Source='h25d571f7g0b5fg4c8agb2f9g6b3aab5225ce', Converter={StaticResource TranslatedStringConverter}, Mode=OneWay}"/>
+                                        </TextBlock>
+                                    </ls:LSTooltip>
+                                </ls:LSButton.ToolTip>
+                                <!-- Hidden whenever the section deck is not shown: followers and summons (like the padlock), a single section tab, the summon bar -->
+                                <ls:LSButton.Style>
+                                    <Style TargetType="ls:LSButton">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding CurrentPlayer.SelectedCharacter.CharacterType}" Value="Follower">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding CurrentPlayer.SelectedCharacter.CharacterType}" Value="Summon">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding IsVisible, ElementName=SingleHotBar}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding IsVisible, ElementName=SummonHotBar}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ls:LSButton.Style>
+                                <b:Interaction.Triggers>
+                                    <b:EventTrigger EventName="Click">
+                                        <b:InvokeCommandAction Command="{Binding SetColumnsCommand}">
+                                            <b:InvokeCommandAction.CommandParameter>
+                                                <MultiBinding Converter="{StaticResource PassThroughConverter}">
+                                                    <Binding Source="{StaticResource WhiskeyResetCommonWidth}" Converter="{StaticResource DivideAndRoundConverter}" ConverterParameter="{StaticResource HotbarSlotSize}"/>
+                                                    <Binding Path="CurrentPlayer.SelectedCharacter.PlayerCharacterProperties.KeyboardHotBars[0]"/>
+                                                </MultiBinding>
+                                            </b:InvokeCommandAction.CommandParameter>
+                                        </b:InvokeCommandAction>
+                                        <b:InvokeCommandAction Command="{Binding SaveColumnsCommand}">
+                                            <b:InvokeCommandAction.CommandParameter>
+                                                <MultiBinding Converter="{StaticResource PassThroughConverter}">
+                                                    <Binding Source="{StaticResource WhiskeyResetCommonWidth}" Converter="{StaticResource DivideAndRoundConverter}" ConverterParameter="{StaticResource HotbarSlotSize}"/>
+                                                    <Binding Path="CurrentPlayer.SelectedCharacter.PlayerCharacterProperties.KeyboardHotBars[0]"/>
+                                                </MultiBinding>
+                                            </b:InvokeCommandAction.CommandParameter>
+                                        </b:InvokeCommandAction>
+                                        <b:InvokeCommandAction Command="{Binding SetColumnsCommand}">
+                                            <b:InvokeCommandAction.CommandParameter>
+                                                <MultiBinding Converter="{StaticResource PassThroughConverter}">
+                                                    <Binding Source="{StaticResource WhiskeyResetClassWidth}" Converter="{StaticResource DivideAndRoundConverter}" ConverterParameter="{StaticResource HotbarSlotSize}"/>
+                                                    <Binding Path="CurrentPlayer.SelectedCharacter.PlayerCharacterProperties.KeyboardHotBars[1]"/>
+                                                </MultiBinding>
+                                            </b:InvokeCommandAction.CommandParameter>
+                                        </b:InvokeCommandAction>
+                                        <b:InvokeCommandAction Command="{Binding SaveColumnsCommand}">
+                                            <b:InvokeCommandAction.CommandParameter>
+                                                <MultiBinding Converter="{StaticResource PassThroughConverter}">
+                                                    <Binding Source="{StaticResource WhiskeyResetClassWidth}" Converter="{StaticResource DivideAndRoundConverter}" ConverterParameter="{StaticResource HotbarSlotSize}"/>
+                                                    <Binding Path="CurrentPlayer.SelectedCharacter.PlayerCharacterProperties.KeyboardHotBars[1]"/>
+                                                </MultiBinding>
+                                            </b:InvokeCommandAction.CommandParameter>
+                                        </b:InvokeCommandAction>
+                                        <b:InvokeCommandAction Command="{Binding SetColumnsCommand}">
+                                            <b:InvokeCommandAction.CommandParameter>
+                                                <MultiBinding Converter="{StaticResource PassThroughConverter}">
+                                                    <Binding Source="{StaticResource WhiskeyResetItemsWidth}" Converter="{StaticResource DivideAndRoundConverter}" ConverterParameter="{StaticResource HotbarSlotSize}"/>
+                                                    <Binding Path="CurrentPlayer.SelectedCharacter.PlayerCharacterProperties.KeyboardHotBars[2]"/>
+                                                </MultiBinding>
+                                            </b:InvokeCommandAction.CommandParameter>
+                                        </b:InvokeCommandAction>
+                                        <b:InvokeCommandAction Command="{Binding SaveColumnsCommand}">
+                                            <b:InvokeCommandAction.CommandParameter>
+                                                <MultiBinding Converter="{StaticResource PassThroughConverter}">
+                                                    <Binding Source="{StaticResource WhiskeyResetItemsWidth}" Converter="{StaticResource DivideAndRoundConverter}" ConverterParameter="{StaticResource HotbarSlotSize}"/>
+                                                    <Binding Path="CurrentPlayer.SelectedCharacter.PlayerCharacterProperties.KeyboardHotBars[2]"/>
+                                                </MultiBinding>
+                                            </b:InvokeCommandAction.CommandParameter>
+                                        </b:InvokeCommandAction>
+                                    </b:EventTrigger>
+                                </b:Interaction.Triggers>
+                            </ls:LSButton>
 
                             <!--PADLOCK-->
                             <ls:LSButton x:Name="LockHotbarButton" VerticalAlignment="Bottom" HorizontalAlignment="Right" Command="{Binding DataContext.LockHotBarCommand, RelativeSource={RelativeSource AncestorType={x:Type ls:UIWidget}}}" CommandParameter="{Binding }" ToolTipService.Placement="Top" ToolTipService.VerticalOffset="4" Margin="0,0,0,204">

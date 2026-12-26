@@ -9,7 +9,9 @@ Whiskey UI widens both, and adds spell slots and action resources to the charact
 - **Wider hotbar.** Fills about 80% of the screen width.
 - **All 12 Custom slots always visible.** The Custom section stays at 12 columns (keys 1–0, -, =)
   and can't be shrunk or pushed off the bar by accident.
-- **Compact Passives section.** Starts at 3 columns. You can still resize it by dragging the Items border.
+- **Section widths are remembered.** Drag the borders to resize Common, Class and Items; each character keeps their own widths.
+  Passives takes whatever space is left, so the Custom slots stay in place.
+- **Reset button.** The button above the hotbar lock resets the selected character's section widths. Your slotted icons are not changed.
 - **Resizable Items section.** The border on the right of the Items section can be dragged.
 - **Cleaner bar.** The FixedSideBar section (e.g. Metamagic) appears only in its own panel to the right of the hotbar.
 - **Party resources on the hotbar.** Camp supplies, inspiration and party gold are shown to the right of the rest button.
